@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="googlebot" content="noindex, nofollow">
+  <title>In Loving Memory of Mircea Chipara</title>
+  <meta name="description" content="Service details, RSVP, and a space to share thoughts, memories, and prayers for Mircea Chipara.">
+  <meta property="og:title" content="In Loving Memory of Mircea Chipara">
+  <meta property="og:description" content="Funeral service details, RSVP, and Thoughts & Prayers guestbook.">
+  <meta property="og:type" content="website">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div id="preview-banner" class="preview-banner" role="note" hidden>
+    <p>
+      <strong>Local Preview Mode:</strong> Google Sheets is not connected yet. Submissions are saved only in this browser until you add your Apps Script URL in <code>config.js</code>.
+    </p>
+  </div>
+
+  <header class="hero">
+    <div class="container hero-inner">
+      <div class="portrait-frame" id="portrait-container">
+        <span class="portrait-monogram" id="portrait-monogram" aria-hidden="true">MC</span>
+        <img id="portrait-img" class="portrait-img" src="" alt="" hidden>
+      </div>
+
+      <p class="hero-prefix" id="person-prefix">In Loving Memory of</p>
+      <h1 class="hero-name" id="person-name">Mircea Chipara</h1>
+      <p class="hero-years" id="person-years"></p>
+      <p class="hero-epitaph" id="person-epitaph"></p>
+
+      <nav class="quick-nav" aria-label="Page sections">
+        <a href="#services">Service Details</a>
+        <a href="#rsvp">RSVP</a>
+        <a href="#tributes">Thoughts &amp; Prayers</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container main-stack">
+    <!-- Biography / Obituary -->
+    <section id="biography" class="section card" aria-labelledby="bio-heading">
+      <h2 id="bio-heading" class="section-heading">Remembering Mircea</h2>
+      <div id="bio-content" class="prose"></div>
+    </section>
+
+    <!-- Service Details -->
+    <section id="services" class="section" aria-labelledby="services-heading">
+      <div class="section-header">
+        <h2 id="services-heading" class="section-heading">Service Details</h2>
+        <p id="services-intro" class="section-intro"></p>
+      </div>
+      <div id="services-grid" class="services-grid"></div>
+    </section>
+
+    <!-- RSVP Form -->
+    <section id="rsvp" class="section card" aria-labelledby="rsvp-heading">
+      <div class="section-header">
+        <h2 id="rsvp-heading" class="section-heading">RSVP for the Service</h2>
+        <p id="rsvp-intro" class="section-intro"></p>
+      </div>
+
+      <form id="rsvp-form" class="memorial-form" method="POST" aria-labelledby="rsvp-heading" novalidate>
+        <!-- Honeypot anti-spam field (hidden from people & assistive technology) -->
+        <div class="hp-field" aria-hidden="true">
+          <label for="rsvp-website">Website</label>
+          <input type="text" id="rsvp-website" name="website" tabindex="-1" autocomplete="off">
+        </div>
+
+        <div class="field">
+          <label for="rsvp-name">Your full name <span class="req" aria-hidden="true">*</span></label>
+          <input
+            type="text"
+            id="rsvp-name"
+            name="name"
+            required
+            maxlength="120"
+            autocomplete="name"
+            enterkeyhint="next"
+            data-error="rsvp-name-error"
+          >
+          <div id="rsvp-name-error" class="error-msg">
+            <span role="img" aria-label="Error">!</span> Please enter your name so our family knows who is responding.
+          </div>
+        </div>
+
+        <fieldset class="field fieldset-group" id="rsvp-status-group">
+          <legend>Will you be able to attend? <span class="req" aria-hidden="true">*</span></legend>
+          <div class="radio-stack">
+            <div class="choice-row">
+              <input type="radio" id="status-attending" name="status" value="Attending" required checked>
+              <label for="status-attending">Yes, I plan to attend</label>
+            </div>
+            <div class="choice-row">
+              <input type="radio" id="status-unsure" name="status" value="Unsure" required>
+              <label for="status-unsure">Hoping to attend / Not sure yet</label>
+            </div>
+            <div class="choice-row">
+              <input type="radio" id="status-unable" name="status" value="Unable to attend" required>
+              <label for="status-unable">Unable to attend, sending condolences</label>
+            </div>
+          </div>
+        </fieldset>
+
+        <div id="rsvp-attending-details" class="attending-details">
+          <div class="field">
+            <label for="rsvp-guests">How many people in your party (including yourself)? <span class="req" aria-hidden="true">*</span></label>
+            <span id="rsvp-guests-hint" class="hint">Enter a number between 1 and <span id="max-guests-label">15</span>.</span>
+            <input
+              type="number"
+              id="rsvp-guests"
+              name="guests"
+              min="1"
+              max="15"
+              step="1"
+              value="1"
+              required
+              inputmode="numeric"
+              enterkeyhint="next"
+              aria-describedby="rsvp-guests-hint"
+              data-error="rsvp-guests-error"
+            >
+            <div id="rsvp-guests-error" class="error-msg">
+              <span role="img" aria-label="Error">!</span> Please enter a whole number of guests (at least 1).
+            </div>
+          </div>
+
+          <div id="reception-field" class="field">
+            <div class="choice-row">
+              <input type="checkbox" id="rsvp-reception" name="reception" value="Yes" checked>
+              <label for="rsvp-reception" id="rsvp-reception-label">I/we also plan to join the gathering &amp; reception afterward</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="rsvp-contact">Email or phone number <span class="optional">(optional)</span></label>
+          <span id="rsvp-contact-hint" class="hint">Shared only with the family in case of any schedule updates.</span>
+          <input
+            type="text"
+            id="rsvp-contact"
+            name="contact"
+            maxlength="140"
+            autocomplete="email"
+            autocorrect="off"
+            autocapitalize="none"
+            spellcheck="false"
+            enterkeyhint="next"
+            aria-describedby="rsvp-contact-hint"
+          >
+        </div>
+
+        <div class="field">
+          <label for="rsvp-note">Private note for the family <span class="optional">(optional)</span></label>
+          <span id="rsvp-note-hint" class="hint">Only the family will see this note. To post a public message, use Thoughts &amp; Prayers below.</span>
+          <textarea
+            id="rsvp-note"
+            name="note"
+            rows="3"
+            maxlength="1000"
+            aria-describedby="rsvp-note-hint"
+          ></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="rsvp-submit" class="btn btn-primary">Send RSVP</button>
+        </div>
+
+        <div id="rsvp-feedback" class="form-feedback" role="status" aria-live="polite" hidden></div>
+      </form>
+    </section>
+
+    <!-- Thoughts & Prayers -->
+    <section id="tributes" class="section" aria-labelledby="tributes-heading">
+      <div class="card tribute-composer">
+        <div class="section-header">
+          <h2 id="tributes-heading" class="section-heading">Thoughts, Memories &amp; Prayers</h2>
+          <p id="tributes-intro" class="section-intro"></p>
+        </div>
+
+        <form id="tribute-form" class="memorial-form" method="POST" aria-labelledby="tributes-heading" novalidate>
+          <!-- Honeypot anti-spam field -->
+          <div class="hp-field" aria-hidden="true">
+            <label for="tribute-website">Website</label>
+            <input type="text" id="tribute-website" name="website" tabindex="-1" autocomplete="off">
+          </div>
+
+          <div class="field">
+            <label for="tribute-name">Your name <span class="req" aria-hidden="true">*</span></label>
+            <input
+              type="text"
+              id="tribute-name"
+              name="name"
+              required
+              maxlength="120"
+              autocomplete="name"
+              enterkeyhint="next"
+              data-error="tribute-name-error"
+            >
+            <div id="tribute-name-error" class="error-msg">
+              <span role="img" aria-label="Error">!</span> Please enter your name to sign your message.
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="tribute-relationship">How you knew Mircea <span class="optional">(optional)</span></label>
+            <span id="tribute-rel-hint" class="hint">For example: Family friend, Colleague, Student, Neighbor.</span>
+            <input
+              type="text"
+              id="tribute-relationship"
+              name="relationship"
+              maxlength="80"
+              enterkeyhint="next"
+              aria-describedby="tribute-rel-hint"
+            >
+          </div>
+
+          <div class="field">
+            <label for="tribute-message">Your thoughts, memory, or prayer <span class="req" aria-hidden="true">*</span></label>
+            <span id="tribute-msg-hint" class="hint">Your message will be visible to family and friends on this page.</span>
+            <textarea
+              id="tribute-message"
+              name="message"
+              rows="5"
+              required
+              maxlength="3000"
+              aria-describedby="tribute-msg-hint"
+              data-error="tribute-message-error"
+            ></textarea>
+            <div id="tribute-message-error" class="error-msg">
+              <span role="img" aria-label="Error">!</span> Please write a short message before sharing.
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="tribute-submit" class="btn btn-primary">Share Message</button>
+          </div>
+
+          <div id="tribute-feedback" class="form-feedback" role="status" aria-live="polite" hidden></div>
+        </form>
+      </div>
+
+      <div class="tribute-wall-header">
+        <h3 id="wall-count-heading" class="wall-heading">Shared Messages</h3>
+        <button type="button" id="print-keepsake-btn" class="btn btn-secondary btn-compact">Print Keepsake</button>
+      </div>
+
+      <div id="tribute-loading" class="wall-state" role="status" aria-live="polite">
+        Loading shared messages…
+      </div>
+
+      <div id="tribute-list" class="tribute-list" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p id="footer-note"></p>
+    </div>
+  </footer>
+
+  <script src="./config.js"></script>
+  <script src="./app.js" defer></script>
+</body>
+</html>

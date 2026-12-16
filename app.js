@@ -250,16 +250,6 @@
         actions.append(mapLink);
       }
 
-      if (isSafeHttpUrl(item.appleMapUrl)) {
-        const appleLink = document.createElement("a");
-        appleLink.className = "btn btn-secondary btn-compact";
-        appleLink.href = item.appleMapUrl;
-        appleLink.target = "_blank";
-        appleLink.rel = "noopener noreferrer";
-        appleLink.textContent = "Apple Maps";
-        actions.append(appleLink);
-      }
-
       if (isSafeHttpUrl(item.zoomUrl)) {
         const zoomLink = document.createElement("a");
         zoomLink.className = "btn btn-primary btn-compact";
@@ -907,11 +897,6 @@
         submitBtn.textContent = "Share Message";
       }
     });
-
-    const printBtn = $("print-keepsake-btn");
-    if (printBtn) {
-      printBtn.addEventListener("click", () => window.print());
-    }
   }
 
   // =========================================================================

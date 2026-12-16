@@ -14,7 +14,7 @@ window.MEMORIAL_CONFIG = {
     fullName: "Mircea Chipara",
     years: "April 16, 1953 – December 15, 2026",
     epitaph: "Beloved husband, father, grandfather, and Professor of Physics — remembered with deep love and gratitude.",
-    portraitUrl: "./portrait.jpg",
+    portraitUrl: "./portrait.jpg?v=4",
     portraitAlt: "Portrait of Mircea Chipara",
     initials: "MC"
   },
@@ -42,7 +42,7 @@ window.MEMORIAL_CONFIG = {
         "Dincolo de laborator și sala de curs, Mircea a avut o pasiune vie pentru tehnologie și calculatoare și se bucura urmărind meciuri de fotbal și filme science-fiction. Îi plăcea să iasă la cină, savurând mâncarea bună și compania familiei și a prietenilor. Prețuia din suflet timpul petrecut alături de copiii săi și făcea nenumărate fotografii nepoților. Ca tată, le-a insuflat copiilor săi curiozitatea, dragostea pentru învățătură și dorința de a excela. A fost profund iubit de familia sa și va rămâne mereu în inimile noastre.",
         "Părinții săi, Ion și Elena Chipara, s-au stins din viață înaintea lui.",
         "Lasă în urmă, cu adâncă durere și recunoștință, pe soția sa, Dorina Magdalena Chipara; pe fiul său Octav Chipara și partenera sa, Jackie Allen; pe fiul său Alin Cristian Chipara și soția sa, Lily; și pe cei trei nepoți iubiți ai săi, Emma, Alex și Andrea Chipara.",
-        "Slujba de comemorare dedicată vieții lui Mircea va avea loc duminică, 20 decembrie 2026, la ora 11:00 CST (ora 19:00, ora României), la Memorial Funeral Home din Edinburg, Texas, și va putea fi urmărită online pe Zoom la https://uiowa.zoom.us/j/8937178720?omn=96964181289. Cei dragi din România sunt invitați să lase un gând, o amintire sau un mesaj de condoleanțe și în limba română, în secțiunea de mai jos."
+        "Slujba de comemorare dedicată vieții lui Mircea va avea loc duminică, 20 decembrie 2026, la ora 11:00 CST (ora 19:00, ora României), la Memorial Funeral Home din Edinburg, Texas, și va putea fi urmărită online pe Zoom la https://tinyurl.com/27b847ca. Cei dragi din România sunt invitați să lase un gând, o amintire sau un mesaj de condoleanțe și în limba română, în secțiunea de mai jos."
       ]
     }
   },
@@ -61,9 +61,8 @@ window.MEMORIAL_CONFIG = {
         venue: "Memorial Funeral Home",
         address: "208 E Canton Rd, Edinburg, TX 78539",
         mapUrl: "https://www.google.com/maps/dir/?api=1&destination=Memorial+Funeral+Home+208+E+Canton+Rd+Edinburg+TX+78539",
-        appleMapUrl: "https://maps.apple.com/?daddr=208+E+Canton+Rd,+Edinburg,+TX+78539",
-        zoomUrl: "https://uiowa.zoom.us/j/8937178720?omn=96964181289",
-        notes: "Family and friends joining remotely can join via Zoom at https://uiowa.zoom.us/j/8937178720?omn=96964181289 or click the button below. Funeral home phone: (956) 380-1416."
+        zoomUrl: "https://tinyurl.com/27b847ca",
+        notes: "Family and friends joining remotely can join via Zoom at https://tinyurl.com/27b847ca or click the button below. Funeral home phone: (956) 380-1416."
       },
       {
         title: "Lunch Gathering",
@@ -75,7 +74,6 @@ window.MEMORIAL_CONFIG = {
         venue: "Malfitany Pasta Company",
         address: "2013 W Nolana Ave, McAllen, TX 78504",
         mapUrl: "https://www.google.com/maps/dir/?api=1&destination=Malfitany+Pasta+Company+2013+W+Nolana+Ave+McAllen+TX+78504",
-        appleMapUrl: "https://maps.apple.com/?daddr=2013+W+Nolana+Ave,+McAllen,+TX+78504",
         notes: "Following the memorial service, we warmly invite everyone to join us for lunch at Malfitany Pasta Company (~15 minutes from Memorial Funeral Home). Phone: (956) 686-5529."
       }
     ]

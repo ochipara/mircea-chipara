@@ -22,6 +22,42 @@
     }
   }
 
+  // Safely renders trusted config text with clickable https:// links (no innerHTML)
+  function appendTextWithLinks(container, text) {
+    const str = String(text || "");
+    const urlPattern = /(https?:\/\/[^\s]+)/g;
+    let lastIndex = 0;
+    let match;
+
+    while ((match = urlPattern.exec(str)) !== null) {
+      if (match.index > lastIndex) {
+        container.append(document.createTextNode(str.slice(lastIndex, match.index)));
+      }
+      let rawUrl = match[0];
+      let trailing = "";
+      while (/[.,;:!?)]$/.test(rawUrl)) {
+        trailing = rawUrl.slice(-1) + trailing;
+        rawUrl = rawUrl.slice(0, -1);
+      }
+      if (isSafeHttpUrl(rawUrl)) {
+        const a = document.createElement("a");
+        a.href = rawUrl;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = rawUrl;
+        container.append(a);
+      } else {
+        container.append(document.createTextNode(rawUrl));
+      }
+      if (trailing) container.append(document.createTextNode(trailing));
+      lastIndex = match.index + match[0].length;
+    }
+
+    if (lastIndex < str.length) {
+      container.append(document.createTextNode(str.slice(lastIndex)));
+    }
+  }
+
   function hydrateContent() {
     if (IS_PREVIEW) {
       const banner = $("preview-banner");
@@ -54,20 +90,79 @@
       });
     }
 
-    // Biography
+    // Biography (supports bilingual en/ro tabs or legacy single-language config)
     const bio = CONFIG.biography || {};
-    if (bio.heading) $("bio-heading").textContent = bio.heading;
-    const bioContainer = $("bio-content");
-    bioContainer.textContent = "";
-    const paragraphs = Array.isArray(bio.paragraphs) ? bio.paragraphs : [];
-    if (paragraphs.length === 0) {
-      $("biography").hidden = true;
-    } else {
-      paragraphs.forEach((text) => {
+    const panelEn = $("panel-en");
+    const panelRo = $("panel-ro");
+    const tabEn = $("tab-en");
+    const tabRo = $("tab-ro");
+    const bioHeading = $("bio-heading");
+
+    const populateProse = (container, paragraphs) => {
+      container.textContent = "";
+      (Array.isArray(paragraphs) ? paragraphs : []).forEach((text) => {
         const p = document.createElement("p");
-        p.textContent = text;
-        bioContainer.append(p);
+        appendTextWithLinks(p, text);
+        container.append(p);
       });
+    };
+
+    if (bio.en || bio.ro) {
+      const enData = bio.en || { heading: "Remembering Mircea", paragraphs: [] };
+      const roData = bio.ro || { heading: "În memoria lui Mircea", paragraphs: [] };
+      populateProse(panelEn, enData.paragraphs);
+      populateProse(panelRo, roData.paragraphs);
+      if (enData.heading) bioHeading.textContent = enData.heading;
+      if (enData.label && tabEn) tabEn.textContent = enData.label;
+      if (roData.label && tabRo) tabRo.textContent = roData.label;
+
+      const tabs = [tabEn, tabRo].filter(Boolean);
+      const activateLang = (lang, moveFocus = false) => {
+        const isRo = lang === "ro";
+        if (tabEn) {
+          tabEn.setAttribute("aria-selected", String(!isRo));
+          tabEn.tabIndex = isRo ? -1 : 0;
+        }
+        if (tabRo) {
+          tabRo.setAttribute("aria-selected", String(isRo));
+          tabRo.tabIndex = isRo ? 0 : -1;
+        }
+        panelEn.hidden = isRo;
+        panelRo.hidden = !isRo;
+        bioHeading.textContent = isRo
+          ? (roData.heading || "În memoria lui Mircea")
+          : (enData.heading || "Remembering Mircea");
+        bioHeading.lang = isRo ? "ro" : "en";
+        if (moveFocus) {
+          (isRo ? tabRo : tabEn)?.focus();
+        }
+      };
+
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", () => activateLang(tab.dataset.lang));
+        tab.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+            e.preventDefault();
+            activateLang(tab.dataset.lang === "en" ? "ro" : "en", true);
+          }
+        });
+      });
+
+      // Default to Romanian if browser URL specifies ?lang=ro
+      const urlLang = new URLSearchParams(window.location.search).get("lang");
+      if (urlLang && urlLang.toLowerCase() === "ro") {
+        activateLang("ro");
+      }
+    } else {
+      if (bio.heading) bioHeading.textContent = bio.heading;
+      const paragraphs = Array.isArray(bio.paragraphs) ? bio.paragraphs : [];
+      if (paragraphs.length === 0) {
+        $("biography").hidden = true;
+      } else {
+        populateProse(panelEn, paragraphs);
+      }
+      const tablist = document.querySelector(".lang-tabs");
+      if (tablist) tablist.hidden = true;
     }
 
     // Services
@@ -80,19 +175,6 @@
     const rsvp = CONFIG.rsvp || {};
     if (rsvp.heading) $("rsvp-heading").textContent = rsvp.heading;
     if (rsvp.intro) $("rsvp-intro").textContent = rsvp.intro;
-
-    const maxGuests = Number(rsvp.maxGuests) > 0 ? Number(rsvp.maxGuests) : 15;
-    const guestsInput = $("rsvp-guests");
-    guestsInput.max = String(maxGuests);
-    $("max-guests-label").textContent = String(maxGuests);
-
-    const receptionField = $("reception-field");
-    if (rsvp.askAboutReception === false) {
-      receptionField.hidden = true;
-      $("rsvp-reception").disabled = true;
-    } else if (rsvp.receptionLabel) {
-      $("rsvp-reception-label").textContent = rsvp.receptionLabel;
-    }
 
     // Tributes
     const tributes = CONFIG.tributes || {};
@@ -151,7 +233,7 @@
       if (item.notes) {
         const notes = document.createElement("p");
         notes.className = "service-notes";
-        notes.textContent = item.notes;
+        appendTextWithLinks(notes, item.notes);
         card.append(notes);
       }
 
@@ -164,8 +246,28 @@
         mapLink.href = item.mapUrl;
         mapLink.target = "_blank";
         mapLink.rel = "noopener noreferrer";
-        mapLink.textContent = "Open Directions";
+        mapLink.textContent = "Google Maps Directions";
         actions.append(mapLink);
+      }
+
+      if (isSafeHttpUrl(item.appleMapUrl)) {
+        const appleLink = document.createElement("a");
+        appleLink.className = "btn btn-secondary btn-compact";
+        appleLink.href = item.appleMapUrl;
+        appleLink.target = "_blank";
+        appleLink.rel = "noopener noreferrer";
+        appleLink.textContent = "Apple Maps";
+        actions.append(appleLink);
+      }
+
+      if (isSafeHttpUrl(item.zoomUrl)) {
+        const zoomLink = document.createElement("a");
+        zoomLink.className = "btn btn-primary btn-compact";
+        zoomLink.href = item.zoomUrl;
+        zoomLink.target = "_blank";
+        zoomLink.rel = "noopener noreferrer";
+        zoomLink.textContent = "Join via Zoom";
+        actions.append(zoomLink);
       }
 
       if (item.startLocal) {
@@ -200,6 +302,7 @@
     const description = item.notes || `In loving memory of ${personName}.`;
     const dtStart = String(item.startLocal).replace(/[-:]/g, "");
     const dtEnd = item.endLocal ? String(item.endLocal).replace(/[-:]/g, "") : dtStart;
+    const tzParam = item.timeZone ? `;TZID=${item.timeZone}` : "";
     const nowUtc = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
 
     const lines = [
@@ -209,11 +312,11 @@
       "BEGIN:VEVENT",
       `UID:${Date.now()}-${Math.random().toString(36).slice(2)}@memorial`,
       `DTSTAMP:${nowUtc}`,
-      `DTSTART:${dtStart}`,
-      `DTEND:${dtEnd}`,
+      `DTSTART${tzParam}:${dtStart}`,
+      `DTEND${tzParam}:${dtEnd}`,
       `SUMMARY:${escapeIcsText(summary)}`,
       `LOCATION:${escapeIcsText(location)}`,
-      `DESCRIPTION:${escapeIcsText(description)}`,
+      `DESCRIPTION:${escapeIcsText(item.zoomUrl ? `${description}\nZoom: ${item.zoomUrl}` : description)}`,
       "END:VEVENT",
       "END:VCALENDAR"
     ];
@@ -513,30 +616,72 @@
   }
 
   // =========================================================================
-  // 4. RSVP Form Logic
+  // 4. RSVP Form Logic (Separate Memorial Service & Lunch RSVPs)
   // =========================================================================
   function initRsvpForm() {
     const form = $("rsvp-form");
-    const statusInputs = form.querySelectorAll('input[name="status"]');
-    const detailsBox = $("rsvp-attending-details");
-    const guestsInput = $("rsvp-guests");
-    const receptionInput = $("rsvp-reception");
+    const serviceRadios = form.querySelectorAll('input[name="serviceStatus"]');
+    const lunchRadios = form.querySelectorAll('input[name="lunchStatus"]');
+    const serviceGuestsWrap = $("service-guests-wrap");
+    const serviceGuestsInput = $("rsvp-service-guests");
+    const lunchGuestsWrap = $("lunch-guests-wrap");
+    const lunchGuestsInput = $("rsvp-lunch-guests");
     const feedback = $("rsvp-feedback");
     const submitBtn = $("rsvp-submit");
 
-    const syncAttendingDetails = () => {
-      const selected = form.querySelector('input[name="status"]:checked');
-      const isUnable = selected && selected.value === "Unable to attend";
-      detailsBox.hidden = Boolean(isUnable);
-      guestsInput.disabled = Boolean(isUnable);
-      guestsInput.required = !isUnable;
-      if (CONFIG.rsvp && CONFIG.rsvp.askAboutReception !== false) {
-        receptionInput.disabled = Boolean(isUnable);
-      }
+    let lunchGuestsManuallyEdited = false;
+
+    const needsGuestCount = (status) => status === "Attending" || status === "Unsure";
+
+    const syncVisibility = () => {
+      const serviceSelected = form.querySelector('input[name="serviceStatus"]:checked');
+      const serviceStatus = serviceSelected ? serviceSelected.value : "Attending";
+      const showServiceGuests = needsGuestCount(serviceStatus);
+      serviceGuestsWrap.hidden = !showServiceGuests;
+      serviceGuestsInput.disabled = !showServiceGuests;
+      serviceGuestsInput.required = showServiceGuests;
+
+      const lunchSelected = form.querySelector('input[name="lunchStatus"]:checked');
+      const lunchStatus = lunchSelected ? lunchSelected.value : "Attending";
+      const showLunchGuests = needsGuestCount(lunchStatus);
+      lunchGuestsWrap.hidden = !showLunchGuests;
+      lunchGuestsInput.disabled = !showLunchGuests;
+      lunchGuestsInput.required = showLunchGuests;
     };
 
-    statusInputs.forEach((radio) => radio.addEventListener("change", syncAttendingDetails));
-    syncAttendingDetails();
+    // If someone chooses Zoom or Unable for the service, leave lunch independent
+    // (they can still choose lunch separately, or switch lunch to Unable).
+    serviceRadios.forEach((radio) =>
+      radio.addEventListener("change", () => {
+        if (radio.value === "Zoom" || radio.value === "Unable to attend") {
+          const unableLunch = $("lunch-unable");
+          if (unableLunch && !lunchGuestsManuallyEdited) {
+            unableLunch.checked = true;
+          }
+        }
+        syncVisibility();
+      })
+    );
+
+    lunchRadios.forEach((radio) =>
+      radio.addEventListener("change", () => {
+        lunchGuestsManuallyEdited = true;
+        syncVisibility();
+      })
+    );
+
+    // Keep lunch guest count synced with service guest count until user edits lunch count directly
+    serviceGuestsInput.addEventListener("input", () => {
+      if (!lunchGuestsManuallyEdited && serviceGuestsInput.value) {
+        lunchGuestsInput.value = serviceGuestsInput.value;
+      }
+    });
+
+    lunchGuestsInput.addEventListener("input", () => {
+      lunchGuestsManuallyEdited = true;
+    });
+
+    syncVisibility();
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -547,19 +692,24 @@
       }
 
       const formData = new FormData(form);
-      const status = String(formData.get("status") || "Attending");
-      const isUnable = status === "Unable to attend";
-      const guests = isUnable ? 0 : Math.max(1, parseInt(String(formData.get("guests") || "1"), 10) || 1);
-      const askReception = !CONFIG.rsvp || CONFIG.rsvp.askAboutReception !== false;
-      const reception = isUnable ? "No" : askReception ? (formData.get("reception") ? "Yes" : "No") : "N/A";
+      const serviceStatus = String(formData.get("serviceStatus") || "Attending");
+      const lunchStatus = String(formData.get("lunchStatus") || "Unable to attend");
+
+      const serviceGuests = needsGuestCount(serviceStatus)
+        ? Math.max(1, parseInt(String(formData.get("serviceGuests") || "1"), 10) || 1)
+        : 0;
+      const lunchGuests = needsGuestCount(lunchStatus)
+        ? Math.max(1, parseInt(String(formData.get("lunchGuests") || "1"), 10) || 1)
+        : 0;
 
       const payload = {
         type: "rsvp",
         website: String(formData.get("website") || ""),
         name: String(formData.get("name") || "").trim(),
-        status,
-        guests,
-        reception,
+        serviceStatus,
+        serviceGuests,
+        lunchStatus,
+        lunchGuests,
         contact: String(formData.get("contact") || "").trim(),
         note: String(formData.get("note") || "").trim()
       };
@@ -570,12 +720,31 @@
       try {
         await apiPost(payload);
         feedback.className = "form-feedback is-success";
-        feedback.textContent = isUnable
-          ? "Thank you for letting our family know and for keeping Mircea in your thoughts."
-          : `Thank you, ${payload.name}. Your RSVP (${guests} ${guests === 1 ? "guest" : "guests"}) has been recorded.`;
+
+        const parts = [];
+        if (serviceStatus === "Attending") {
+          parts.push(`Memorial Service (${serviceGuests} ${serviceGuests === 1 ? "guest" : "guests"})`);
+        } else if (serviceStatus === "Zoom") {
+          parts.push("Memorial Service via Zoom");
+        } else if (serviceStatus === "Unsure") {
+          parts.push(`Memorial Service — tentative (${serviceGuests})`);
+        }
+
+        if (lunchStatus === "Attending") {
+          parts.push(`Lunch at Malfitany Pasta Company (${lunchGuests} ${lunchGuests === 1 ? "guest" : "guests"})`);
+        } else if (lunchStatus === "Unsure") {
+          parts.push(`Lunch at Malfitany Pasta Company — tentative (${lunchGuests})`);
+        }
+
+        feedback.textContent =
+          parts.length > 0
+            ? `Thank you, ${payload.name}. Your RSVP has been recorded: ${parts.join(" · ")}.`
+            : "Thank you for letting our family know and for keeping Mircea in your thoughts.";
+
         feedback.hidden = false;
         form.reset();
-        syncAttendingDetails();
+        lunchGuestsManuallyEdited = false;
+        syncVisibility();
       } catch (err) {
         feedback.className = "form-feedback is-error";
         feedback.textContent =

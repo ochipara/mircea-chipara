@@ -46,10 +46,34 @@
   </header>
 
   <main id="main-content" class="container main-stack">
-    <!-- Biography / Obituary -->
+    <!-- Biography / Obituary (English & Romanian tabs) -->
     <section id="biography" class="section card" aria-labelledby="bio-heading">
-      <h2 id="bio-heading" class="section-heading">Remembering Mircea</h2>
-      <div id="bio-content" class="prose"></div>
+      <div class="obit-header">
+        <h2 id="bio-heading" class="section-heading">Remembering Mircea</h2>
+        <div class="lang-tabs" role="tablist" aria-label="Obituary language">
+          <button
+            type="button"
+            role="tab"
+            id="tab-en"
+            class="lang-tab"
+            aria-selected="true"
+            aria-controls="panel-en"
+            data-lang="en"
+          >English</button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-ro"
+            class="lang-tab"
+            aria-selected="false"
+            aria-controls="panel-ro"
+            tabindex="-1"
+            data-lang="ro"
+          >Română</button>
+        </div>
+      </div>
+      <div id="panel-en" role="tabpanel" aria-labelledby="tab-en" lang="en" class="prose"></div>
+      <div id="panel-ro" role="tabpanel" aria-labelledby="tab-ro" lang="ro" class="prose" hidden></div>
     </section>
 
     <!-- Service Details -->
@@ -92,54 +116,83 @@
           </div>
         </div>
 
-        <fieldset class="field fieldset-group" id="rsvp-status-group">
-          <legend>Will you be able to attend? <span class="req" aria-hidden="true">*</span></legend>
+        <fieldset class="field fieldset-group rsvp-event-group" id="rsvp-service-group">
+          <legend>1. Memorial Service — Sun, Dec 20 at 11:00 AM <span class="req" aria-hidden="true">*</span></legend>
           <div class="radio-stack">
             <div class="choice-row">
-              <input type="radio" id="status-attending" name="status" value="Attending" required checked>
-              <label for="status-attending">Yes, I plan to attend</label>
+              <input type="radio" id="service-attending" name="serviceStatus" value="Attending" required checked>
+              <label for="service-attending">Attending in person (Memorial Funeral Home)</label>
             </div>
             <div class="choice-row">
-              <input type="radio" id="status-unsure" name="status" value="Unsure" required>
-              <label for="status-unsure">Hoping to attend / Not sure yet</label>
+              <input type="radio" id="service-zoom" name="serviceStatus" value="Zoom" required>
+              <label for="service-zoom">Joining online via Zoom</label>
             </div>
             <div class="choice-row">
-              <input type="radio" id="status-unable" name="status" value="Unable to attend" required>
-              <label for="status-unable">Unable to attend, sending condolences</label>
+              <input type="radio" id="service-unsure" name="serviceStatus" value="Unsure" required>
+              <label for="service-unsure">Hoping to attend in person / Not sure yet</label>
+            </div>
+            <div class="choice-row">
+              <input type="radio" id="service-unable" name="serviceStatus" value="Unable to attend" required>
+              <label for="service-unable">Unable to attend</label>
             </div>
           </div>
-        </fieldset>
 
-        <div id="rsvp-attending-details" class="attending-details">
-          <div class="field">
-            <label for="rsvp-guests">How many people in your party (including yourself)? <span class="req" aria-hidden="true">*</span></label>
-            <span id="rsvp-guests-hint" class="hint">Enter a number between 1 and <span id="max-guests-label">15</span>.</span>
+          <div id="service-guests-wrap" class="nested-guest-field">
+            <label for="rsvp-service-guests">How many people for the Memorial Service (including yourself)? <span class="req" aria-hidden="true">*</span></label>
             <input
               type="number"
-              id="rsvp-guests"
-              name="guests"
+              id="rsvp-service-guests"
+              name="serviceGuests"
               min="1"
-              max="15"
               step="1"
               value="1"
               required
               inputmode="numeric"
               enterkeyhint="next"
-              aria-describedby="rsvp-guests-hint"
-              data-error="rsvp-guests-error"
+              data-error="rsvp-service-guests-error"
             >
-            <div id="rsvp-guests-error" class="error-msg">
+            <div id="rsvp-service-guests-error" class="error-msg">
               <span role="img" aria-label="Error">!</span> Please enter a whole number of guests (at least 1).
             </div>
           </div>
+        </fieldset>
 
-          <div id="reception-field" class="field">
+        <fieldset class="field fieldset-group rsvp-event-group" id="rsvp-lunch-group">
+          <legend>2. Lunch at Malfitany Pasta Company — Sun, Dec 20 at 1:00 PM <span class="req" aria-hidden="true">*</span></legend>
+          <div class="radio-stack">
             <div class="choice-row">
-              <input type="checkbox" id="rsvp-reception" name="reception" value="Yes" checked>
-              <label for="rsvp-reception" id="rsvp-reception-label">I/we also plan to join the gathering &amp; reception afterward</label>
+              <input type="radio" id="lunch-attending" name="lunchStatus" value="Attending" required checked>
+              <label for="lunch-attending">Yes, joining for lunch at Malfitany Pasta Company</label>
+            </div>
+            <div class="choice-row">
+              <input type="radio" id="lunch-unsure" name="lunchStatus" value="Unsure" required>
+              <label for="lunch-unsure">Not sure yet</label>
+            </div>
+            <div class="choice-row">
+              <input type="radio" id="lunch-unable" name="lunchStatus" value="Unable to attend" required>
+              <label for="lunch-unable">Unable to attend lunch</label>
             </div>
           </div>
-        </div>
+
+          <div id="lunch-guests-wrap" class="nested-guest-field">
+            <label for="rsvp-lunch-guests">How many people for lunch at Malfitany Pasta Company (including yourself)? <span class="req" aria-hidden="true">*</span></label>
+            <input
+              type="number"
+              id="rsvp-lunch-guests"
+              name="lunchGuests"
+              min="1"
+              step="1"
+              value="1"
+              required
+              inputmode="numeric"
+              enterkeyhint="next"
+              data-error="rsvp-lunch-guests-error"
+            >
+            <div id="rsvp-lunch-guests-error" class="error-msg">
+              <span role="img" aria-label="Error">!</span> Please enter a whole number of lunch guests (at least 1).
+            </div>
+          </div>
+        </fieldset>
 
         <div class="field">
           <label for="rsvp-contact">Email or phone number <span class="optional">(optional)</span></label>
@@ -224,7 +277,7 @@
           </div>
 
           <div class="field">
-            <label for="tribute-message">Your thoughts, memory, or prayer <span class="req" aria-hidden="true">*</span></label>
+            <label for="tribute-message">Your thoughts, memories, or prayers <span class="req" aria-hidden="true">*</span></label>
             <span id="tribute-msg-hint" class="hint">Your message will be visible to family and friends on this page.</span>
             <textarea
               id="tribute-message"
